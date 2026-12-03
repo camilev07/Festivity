@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import AIAssistant from './components/AIAssistant';
 import RequireAuth from './components/RequireAuth';
 import { useAuth } from './store/useAuth';
 import { useStore } from './store/useStore';
@@ -13,7 +12,6 @@ import GuestsPage from './pages/GuestsPage';
 import GiftListPage from './pages/GiftListPage';
 import PersonalizationPage from './pages/PersonalizationPage';
 import ServicesPage from './pages/ServicesPage';
-import AgentePage from './pages/AgentePage';
 import ProfessionalProfilePage from './pages/ProfessionalProfilePage';
 import PublicEventPage from './pages/PublicEventPage';
 import LoginPage from './pages/LoginPage';
@@ -44,7 +42,6 @@ function AppShell() {
       {!isPublicEvent && <Navbar />}
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/agente" element={<AgentePage />} />
         <Route path="/entrar" element={<LoginPage />} />
         <Route path="/cadastro" element={<SignupPage />} />
         <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
@@ -61,7 +58,6 @@ function AppShell() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {!isPublicEvent && <Footer />}
-      {!isPublicEvent && <AIAssistant />}
     </div>
   );
 }

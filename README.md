@@ -19,25 +19,24 @@ A aplicação funciona em dois modos (ver [Banco de dados e integrações](#banc
 
 - **Autenticação** (`/cadastro`, `/entrar`, `/esqueci-senha`, `/redefinir-senha`): cadastro com confirmação de e-mail, login, recuperação e redefinição de senha via Supabase Auth, com mensagens de erro em pt-BR (`src/lib/authErrors.ts`) e validação de formulários com Zod.
 - **Rotas protegidas:** `/criar-evento`, `/dashboard` e `/eventos/*` exigem sessão (`src/components/RequireAuth.tsx`), redirecionando para `/entrar?next=...` e preservando o destino (com proteção contra open redirect).
-- **Criação de evento** (`/criar-evento`): assistente de 4 etapas (tipo, detalhes, descrição, confirmação) com validação, cobrindo os tipos casamento, 15 anos, aniversário, corporativo e outro.
+- **Criação de evento** (`/criar-evento`): fluxo guiado de 4 etapas (tipo, detalhes, descrição, confirmação) com validação, cobrindo os tipos casamento, 15 anos, aniversário, corporativo e outro.
 - **Dashboard** (`/dashboard` e `/dashboard/:id`): lista de eventos, estatísticas (convidados, confirmações, presentes, dias restantes), atalhos, atividade recente e card de publicação com cópia do link.
 - **Convidados** (`/eventos/:id/convidados`): cadastro, edição e remoção, busca, filtro por RSVP (pendente/confirmado/recusado), acompanhante (plus-one), mesa e observações; respostas dadas pela página pública recebem o selo "via página".
 - **Lista de presentes** (`/eventos/:id/presentes`): itens por categoria, opções de loja/preço em BRL, busca, marcação de presente recebido (com quem presenteou) e totais.
 - **Personalização e publicação** (`/eventos/:id/personalizar`): cores, frase de efeito, capa (recorte de imagem no navegador), toggles do que exibir e informações do evento, com preview ao vivo; **publicar** gera um slug único (`/e/<slug>`), permite copiar o link, abrir a página, despublicar e republicar mantendo o mesmo endereço. No modo remoto a capa é enviada ao Supabase Storage; no modo demo fica como data URL no `localStorage`.
-- **Página pública do evento** (`/e/:slug`): sem Navbar/Footer/assistente, exibe capa, contagem regressiva, local, presentes e formulário de RSVP completo (nome, resposta, contato, acompanhante, observações), com validação e tela de sucesso/alteração de resposta. No modo remoto, o RSVP é registrado via função `submit_rsvp` (com rate limit); no modo demo, o convidado existente é atualizado por nome normalizado ou um novo é criado.
+- **Página pública do evento** (`/e/:slug`): sem Navbar/Footer, exibe capa, contagem regressiva, local, presentes e formulário de RSVP completo (nome, resposta, contato, acompanhante, observações), com validação e tela de sucesso/alteração de resposta. No modo remoto, o RSVP é registrado via função `submit_rsvp` (com rate limit); no modo demo, o convidado existente é atualizado por nome normalizado ou um novo é criado.
 - **Conexão com Supabase:** cliente em `src/lib/supabase.ts`, camada de API em `src/lib/api/` (eventos/convidados/presentes, leituras públicas por slug, capas), store em modo duplo com atualização otimista, debounce de 400 ms nas edições de digitação e tratamento de erro de sincronização (`lastSyncError`).
 - **Testes automatizados:** suíte Vitest + jsdom + Testing Library (4 arquivos, 16 testes) cobrindo utilitários, erros de auth, store em modo demo e o guarda de rotas.
 
 ### Demonstrativas (conteúdo fictício, sem backend)
 
 - **Serviços e fornecedores** (`/servicos`) e **perfil do profissional** (`/profissional/:id`): listas e perfis com dados mockados no próprio código (fotografia, decoração, buffet, música/DJ, maquiagem, espaços). Não há busca, contato ou contratação reais.
-- **Assistente** (widget flutuante e rota `/agente`): conversa por palavras-chave com respostas prontas em `src/lib/agente.ts`. **Não usa IA nem chave de API** — é um roteiro de demonstração offline.
 - **Landing page:** seções institucionais com mockup ilustrativo do produto.
 
 ### Não implementadas
 
-- **Orçamento/controle financeiro:** citado apenas nas respostas do assistente; não existe tela nem rota de orçamento no código.
-- **Link de convite individual por convidado:** citado no texto do assistente; a implementação atual compartilha apenas o link público do evento (`/e/<slug>`).
+- **Orçamento/controle financeiro:** não existe tela nem rota de orçamento no código.
+- **Link de convite individual por convidado:** a implementação atual compartilha apenas o link público do evento (`/e/<slug>`).
 - **Envio de e-mails/SMS de convite, notificações e upload de mídia além da capa.**
 - **Testes de integração com Supabase real, CI e script de lint** (ver [Limitações e próximos passos](#limitações-e-próximos-passos)).
 
@@ -75,11 +74,10 @@ festao/
 │       ├── 20261012083000_rsvp.sql
 │       └── 20261012103000_storage.sql
 ├── src/
-│   ├── components/              # Navbar, Footer, AIAssistant, ImageCropper, RequireAuth
+│   ├── components/              # Navbar, Footer, ImageCropper, RequireAuth
 │   ├── lib/
 │   │   ├── api/                 # eventsApi, publicApi, coverStorage, mappers
 │   │   ├── supabase.ts          # Cliente Supabase + isSupabaseConfigured()
-│   │   ├── agente.ts            # Assistente de demonstração (regras por palavras-chave)
 │   │   ├── authErrors.ts        # Erros de auth traduzidos para pt-BR
 │   │   ├── eventUtils.ts        # slugify, normalização, preços BRL, contagem etc.
 │   │   └── heroContrast.ts      # Contraste de texto sobre a capa
@@ -98,7 +96,7 @@ festao/
 
 **Responsabilidades principais:**
 
-- `src/App.tsx` — define todas as rotas e o shell: páginas privadas ficam atrás de `RequireAuth`; a rota `/e/:slug` é renderizada sem Navbar, Footer nem assistente.
+- `src/App.tsx` — define todas as rotas e o shell: páginas privadas ficam atrás de `RequireAuth`; a rota `/e/:slug` é renderizada sem Navbar nem Footer.
 - `src/store/useStore.ts` — núcleo dos dados. Decide entre Supabase (função `remote()`) e `localStorage`; concentra as ações de eventos, convidados, presentes, personalização, publicação e RSVP.
 - `src/store/useAuth.ts` — sessão do usuário (restauração, listener de mudanças e logout) sobre o SDK do Supabase.
 - `src/lib/api/` — única camada que fala com o banco/Storage no modo remoto; `mappers.ts` converte snake_case ↔ camelCase.
@@ -204,7 +202,7 @@ Quando `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` estão definidas, a
 - **Validação em ambiente real pendente:** migrations, políticas RLS, confirmação de e-mail, RSVP entre dois dispositivos e upload de capas ainda não foram testados em um projeto Supabase real (conforme `docs/supabase-setup.md`); o deploy na Vercel também não foi executado (`docs/deploy-vercel.md`).
 - **Bundle grande:** `npm run build` emite o aviso `Some chunks are larger than 500 kB` (≈751 kB minificado / ≈210 kB gzip), puxado por `framer-motion`, `@supabase/supabase-js` e `zod`. Code-split não foi feito.
 - **Modo demo restrito ao navegador:** sem Supabase, os dados (inclusive a página pública `/e/<slug>`) só existem no navegador que os criou.
-- **Conteúdo demonstrativo:** serviços, perfil de profissionais e assistente usam dados/respostas fixos — não são integrações reais.
+- **Conteúdo demonstrativo:** serviços e perfis de profissionais usam dados fixos — não são integrações reais.
 - **Testes de integração ausentes:** a suíte cobre apenas funções puras, a store em modo demo e o guarda de rotas; não há testes contra o Supabase nem pipeline de CI.
 - **Dependências ociosas:** várias dependências declaradas no `package.json` não são importadas em `src/` (ver [Tecnologias utilizadas](#tecnologias-utilizadas)).
 - **Sem script de lint:** o ESLint não está instalado, apesar do `eslint.config.js` existir.
@@ -215,7 +213,7 @@ Quando `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` estão definidas, a
 - Concluir o deploy na Vercel conforme `docs/deploy-vercel.md` e executar o smoke test pós-deploy.
 - Adicionar code-split (lazy loading das rotas) para reduzir o bundle inicial.
 - Remover ou justificar as dependências não usadas e habilitar ESLint com um script `npm run lint`.
-- Implementar, se o produto evoluir, as funcionalidades hoje apenas citadas pelo assistente (orçamento, links de convite individuais).
+- Implementar, se o produto evoluir, funcionalidades como orçamento e links de convite individuais.
 
 ## Contribuição
 
