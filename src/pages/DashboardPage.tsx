@@ -36,7 +36,7 @@ export default function DashboardPage() {
     return (
       <main className="pt-24 pb-16 min-h-screen">
         <div className="max-w-7xl mx-auto section-padding text-center py-20">
-          <img src="/branding/icone-light.svg" alt="" className="w-16 h-16 mx-auto mb-4" />
+          <img src="/icons/icone-light.svg" alt="" className="w-16 h-16 mx-auto mb-4" />
           {events.length > 0 ? (
             <>
               <h1 className="font-display text-3xl font-semibold mb-2">Seus eventos</h1>

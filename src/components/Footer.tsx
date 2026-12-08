@@ -10,7 +10,7 @@ export default function Footer() {
           <div className="md:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
               <img
-                src="/branding/icone-com-texto-dark.svg"
+                src="/icons/icone-light.svg"
                 alt="Festivity"
                 className="h-9 w-auto"
               />
