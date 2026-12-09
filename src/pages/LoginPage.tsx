@@ -97,13 +97,10 @@ export default function LoginPage() {
             <p className="font-semibold text-charcoal">Acesso de demonstração</p>
             <p className="mt-1">E-mail: {DEMO_ACCOUNT.email}</p>
             <p>Senha: {DEMO_ACCOUNT.password}</p>
-            <p className="mt-2">Sem Supabase configurado, contas e dados ficam apenas neste navegador.</p>
+            <p className="mt-2">Contas e dados ficam apenas neste navegador.</p>
           </aside>
 
           <div className="mt-6 text-center space-y-2">
-            <Link to="/esqueci-senha" className="block text-xs text-charcoal-light hover:text-charcoal transition-colors">
-              Esqueci minha senha
-            </Link>
             <p className="text-xs text-charcoal-light">
               Ainda não tem conta?{' '}
               <Link

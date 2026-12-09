@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { MailCheck } from 'lucide-react';
 import { z } from 'zod';
-import { supabase } from '../lib/supabase';
-import { authErrorMessage } from '../lib/authErrors';
+import { useAuth } from '../store/useAuth';
 
 const emailSchema = z.string().trim().email('Informe um e-mail válido.');
 
 export default function ForgotPasswordPage() {
+  const requestPasswordReset = useAuth((state) => state.requestPasswordReset);
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -26,15 +26,7 @@ export default function ForgotPasswordPage() {
 
     setLoading(true);
     try {
-      const { error: err } = await supabase.auth.resetPasswordForEmail(parsed.data, {
-        redirectTo: `${window.location.origin}/redefinir-senha`,
-      });
-      // Mesmo com e-mail inexistente respondemos com sucesso (não vaza
-      // quais e-mails têm conta).
-      if (err) {
-        setError(authErrorMessage(err));
-        return;
-      }
+      await requestPasswordReset(parsed.data);
       setSent(true);
     } finally {
       setLoading(false);
@@ -77,7 +69,7 @@ export default function ForgotPasswordPage() {
         >
           <h1 className="font-display text-2xl font-semibold mb-2">Esqueci minha senha</h1>
           <p className="text-sm text-charcoal-light mb-6">
-            Informe seu e-mail e enviaremos um link para criar uma nova senha.
+            Informe seu e-mail para continuar a recuperação local da conta.
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -104,7 +96,7 @@ export default function ForgotPasswordPage() {
               disabled={loading}
               className="btn-primary w-full text-sm font-medium disabled:opacity-60"
             >
-              {loading ? 'Enviando…' : 'Enviar link de recuperação'}
+              {loading ? 'Verificando…' : 'Solicitar recuperação'}
             </button>
           </form>
 

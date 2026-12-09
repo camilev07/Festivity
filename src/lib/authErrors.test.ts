@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { authErrorMessage } from './authErrors';
 
 describe('authErrorMessage', () => {
-  it('traduz erros conhecidos do Supabase Auth para pt-BR', () => {
+  it('traduz erros conhecidos de autenticação para pt-BR', () => {
     expect(authErrorMessage(new Error('Invalid login credentials'))).toContain(
       'E-mail ou senha inválidos'
     );
