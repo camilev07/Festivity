@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { KeyRound } from 'lucide-react';
 import { z } from 'zod';
-import { supabase } from '../lib/supabase';
-import { authErrorMessage } from '../lib/authErrors';
+import { useAuth } from '../store/useAuth';
 
 const passwordSchema = z
   .string()
@@ -13,6 +12,7 @@ const passwordSchema = z
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
+  const resetPassword = useAuth((state) => state.resetPassword);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -35,12 +35,9 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
     try {
-      const { error: err } = await supabase.auth.updateUser({ password: parsed.data });
-      if (err) {
-        setError(authErrorMessage(err));
-        return;
-      }
-      setDone(true);
+      const result = await resetPassword(parsed.data);
+      if (result.error) setError(result.error);
+      else setDone(true);
     } finally {
       setLoading(false);
     }
@@ -85,7 +82,7 @@ export default function ResetPasswordPage() {
         >
           <h1 className="font-display text-2xl font-semibold mb-2">Criar nova senha</h1>
           <p className="text-sm text-charcoal-light mb-6">
-            Você chegou aqui por um link de recuperação válido. Escolha uma nova senha.
+            Escolha uma nova senha para a conta ativa neste navegador.
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -135,10 +132,6 @@ export default function ResetPasswordPage() {
           </form>
 
           <p className="mt-6 text-center text-xs text-charcoal-light">
-            Link expirado?{' '}
-            <Link to="/esqueci-senha" className="font-semibold hover:underline">
-              Solicitar um novo
-            </Link>
           </p>
         </motion.div>
       </div>

@@ -1,4 +1,4 @@
-// Mapeia erros do Supabase Auth para mensagens amigáveis em pt-BR.
+// Mapeia erros de autenticação para mensagens amigáveis em pt-BR.
 // Nunca expõe detalhes internos: mensagens genéricas para erros desconhecidos.
 
 export function authErrorMessage(error: unknown): string {

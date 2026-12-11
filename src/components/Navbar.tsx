@@ -32,7 +32,7 @@ export default function Navbar() {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 group">
             <img
-              src="/branding/icone-com-texto-light.svg"
+              src="/icons/icone-com-texto-light.svg"
               alt="Festivity"
               className="h-9 w-auto group-hover:scale-105 transition-transform duration-300"
             />

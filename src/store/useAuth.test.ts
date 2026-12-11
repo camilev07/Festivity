@@ -1,9 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-vi.mock('../lib/supabase', () => ({
-  isSupabaseConfigured: () => false,
-  supabase: { auth: {} },
-}));
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { DEMO_ACCOUNT, useAuth } from './useAuth';
 

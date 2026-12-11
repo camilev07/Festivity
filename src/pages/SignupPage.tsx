@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles, MailCheck } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { z } from 'zod';
 import { authErrorMessage } from '../lib/authErrors';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { safeNextPath } from '../components/RequireAuth';
 import { useAuth } from '../store/useAuth';
 
@@ -15,12 +14,6 @@ const signupSchema = z.object({
   password: z.string().min(8, 'A senha precisa de pelo menos 8 caracteres.').max(72),
 });
 
-// URL de retorno pós-confirmação: usa a origem atual (localhost, preview ou
-// produção) e é configurada também no painel do Supabase (Redirect URLs).
-function redirectTo(path: string): string {
-  return `${window.location.origin}${path}`;
-}
-
 export default function SignupPage() {
   const [searchParams] = useSearchParams();
   const [name, setName] = useState('');
@@ -28,9 +21,6 @@ export default function SignupPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  // K2: confirmação de e-mail ON — após signUp mostramos a tela de confirmação.
-  const [confirmationSent, setConfirmationSent] = useState(false);
-  const [resendState, setResendState] = useState<'idle' | 'sent' | 'error'>('idle');
   const signUp = useAuth((state) => state.signUp);
 
   const nextPath = safeNextPath(searchParams.get('next'));
@@ -52,35 +42,13 @@ export default function SignupPage() {
         setError(authErrorMessage(result.error));
         return;
       }
-      if (!result.needsConfirmation) {
-        window.location.assign(nextPath);
-        return;
-      }
-      setConfirmationSent(true);
+      window.location.assign(nextPath);
     } catch (err) {
       setError(authErrorMessage(err));
     } finally {
       setLoading(false);
     }
   };
-
-  const handleResend = async () => {
-    setResendState('idle');
-    if (!isSupabaseConfigured()) {
-      setResendState('error');
-      return;
-    }
-    const { error: err } = await supabase.auth.resend({
-      type: 'signup',
-      email: email.trim(),
-      options: { emailRedirectTo: redirectTo('/') },
-    });
-    setResendState(err ? 'error' : 'sent');
-  };
-
-  if (confirmationSent) {
-    return <ConfirmationScreen email={email} onResend={handleResend} resendState={resendState} />;
-  }
 
   return (
     <main className="pt-24 pb-16 min-h-screen bg-cream">
@@ -160,7 +128,7 @@ export default function SignupPage() {
           </form>
 
           <p className="mt-4 text-center text-xs text-charcoal-light">
-            Sem Supabase configurado, a conta será salva apenas neste navegador e ficará ativa imediatamente.
+            A conta será salva apenas neste navegador e ficará ativa imediatamente.
           </p>
 
           <p className="mt-6 text-center text-xs text-charcoal-light">
@@ -178,48 +146,3 @@ export default function SignupPage() {
   );
 }
 
-function ConfirmationScreen({
-  email,
-  onResend,
-  resendState,
-}: {
-  email: string;
-  onResend: () => void;
-  resendState: 'idle' | 'sent' | 'error';
-}) {
-  return (
-    <main className="pt-24 pb-16 min-h-screen bg-cream">
-      <div className="max-w-md mx-auto section-padding">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="card-base text-center"
-        >
-          <MailCheck className="w-10 h-10 text-blush mx-auto mb-4" />
-          <h1 className="font-display text-2xl font-semibold mb-2">Verifique seu e-mail</h1>
-          <p className="text-sm text-charcoal-light mb-6 leading-relaxed">
-            Enviamos um link de confirmação para <strong>{email.trim()}</strong>.
-            Clique no link para ativar sua conta e poder entrar. Confira também a caixa de spam.
-          </p>
-          {resendState === 'sent' && (
-            <p className="text-xs text-charcoal-light mb-4">E-mail reenviado. Aguarde alguns minutos.</p>
-          )}
-          {resendState === 'error' && (
-            <p className="text-rose text-xs mb-4">
-              Não foi possível reenviar agora. Aguarde alguns minutos e tente de novo.
-            </p>
-          )}
-          <div className="space-y-3">
-            <button type="button" onClick={onResend} className="btn-secondary w-full text-sm">
-              Reenviar e-mail de confirmação
-            </button>
-            <Link to="/entrar" className="btn-primary inline-block w-full text-sm text-center">
-              Já confirmei, entrar
-            </Link>
-          </div>
-        </motion.div>
-      </div>
-    </main>
-  );
-}

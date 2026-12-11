@@ -42,11 +42,6 @@ const features = [
     title: 'Informações do evento',
     text: 'Data, horário, local e mensagem para os convidados, sempre atualizados em um só lugar.',
   },
-  {
-    icon: Sparkles,
-    title: 'Assistente',
-    text: 'Tire dúvidas sobre a plataforma e receba orientações em cada etapa do planejamento.',
-  },
 ];
 
 const steps = [
