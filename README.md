@@ -1,35 +1,26 @@
 # Festivity
 
-Festivity é uma aplicação React para planejamento de eventos, com funcionamento totalmente local no navegador.
+Monorepo da aplicação Festivity.
 
-## Funcionalidades
+## Estrutura
 
-- Cadastro e login local
-- Recuperação de senha local para a conta ativa
-- Criação e personalização de eventos
-- Lista de convidados e respostas RSVP
-- Lista de presentes
-- Página pública simulada pelo endereço `/e/<slug>`
-- Persistência em `localStorage`
-
-Os dados não são enviados para um banco externo nem sincronizados entre dispositivos.
+- `frontend/`: aplicação React/Vite. Interface, rotas, componentes e dados locais do navegador.
+- `backend/`: reservado para a API e banco de dados. Atualmente não possui implementação.
+- `node_modules/`: dependências locais, geradas pelo npm.
+- `dist/`: saída de produção do frontend, gerada pelo build e ignorada pelo Git.
 
 ## Executar
 
-```bash
+```powershell
 npm install
 npm run dev
 ```
 
-## Conta de demonstração
-
-- E-mail: `demo@festao.com`
-- Senha: `Festao123!`
-
 ## Comandos
 
-```bash
+```powershell
 npm run typecheck
 npm test
 npm run build
+npm run preview
 ```
